@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+Workspace-level TS/JS standards (Direction Mandate, Casting Policy, Ratchets, ESLint baseline, TS config baseline, test structure, pre-commit pipeline, hard ops rules) live in `../CLAUDE.md` §7 and apply here. This file documents rules **specific** to mesh-map.
+
 ## Project Overview
 
 LoRa Coverage Planner — a full-stack radio coverage prediction tool using SPLAT! (ITM/Longley-Rice model). Admins configure tower sites with hardware presets, run coverage simulations, and build multi-tower mesh path visualizations. Visitors see cached results with toggleable coverage layers on an interactive Leaflet map.

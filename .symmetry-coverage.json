@@ -1,0 +1,22 @@
+{
+  "componentsTotal": 10,
+  "sourcesTotal": 23,
+  "componentsMissingStoriesCount": 0,
+  "sourcesMissingTestsCount": 13,
+  "componentsMissingStories": [],
+  "sourcesMissingTests": [
+    "src/App.vue",
+    "src/components/Environment.vue",
+    "src/components/Receiver.vue",
+    "src/components/Simulation.vue",
+    "src/layers/OverlapHatchLayer.ts",
+    "src/layers/WindowFovCone.ts",
+    "src/main.ts",
+    "src/presets/antennas.ts",
+    "src/presets/frequencies.ts",
+    "src/presets/hardware.ts",
+    "src/presets/heights.ts",
+    "src/presets/labels.ts",
+    "src/store.ts"
+  ]
+}
