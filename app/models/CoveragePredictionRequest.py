@@ -19,6 +19,9 @@ class CoveragePredictionRequest(BaseModel):
     Input payload for /coverage.
     """
 
+    # Site
+    name: str = Field("Unnamed", description="Tower site name")
+
     # Transmitter
     lat: float = Field(ge=-90, le=90, description="Transmitter latitude in degrees (-90 to 90)")
     lon: float = Field(ge=-180, le=180, description="Transmitter longitude in degrees (-180 to 180)")

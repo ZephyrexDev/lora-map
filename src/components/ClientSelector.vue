@@ -71,11 +71,22 @@ const enabledAntennas = computed(() => {
     .map(([key]) => ({ key, label: ANTENNA_LABELS[key] || key }));
 });
 
+const BASE_TERRAIN_KEYS = ["bare_earth", "dsm", "lulc_clutter"];
+const DERIVED_TERRAIN_KEYS = ["weighted_aggregate", "worst_case"];
+
 const enabledTerrain = computed(() => {
   if (!store.matrixConfig?.terrain) return [];
-  return Object.entries(store.matrixConfig.terrain)
+  const base = Object.entries(store.matrixConfig.terrain)
     .filter(([, enabled]) => enabled)
     .map(([key]) => ({ key, label: TERRAIN_LABELS[key] || key }));
+  // Show derived terrain models when all 3 base models are enabled
+  const allBaseEnabled = BASE_TERRAIN_KEYS.every((k) => store.matrixConfig?.terrain[k]);
+  if (allBaseEnabled) {
+    for (const key of DERIVED_TERRAIN_KEYS) {
+      base.push({ key, label: TERRAIN_LABELS[key] || key });
+    }
+  }
+  return base;
 });
 
 onMounted(async () => {

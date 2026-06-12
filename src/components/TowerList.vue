@@ -35,6 +35,18 @@
           <button
             v-if="store.isAdmin"
             type="button"
+            class="btn btn-sm py-1 px-2"
+            :class="store.editingTowerIndex === index ? 'btn-info' : 'btn-outline-info'"
+            style="min-width: 36px; min-height: 36px"
+            title="Edit tower"
+            aria-label="Edit tower"
+            @click="() => store.editTower(index)"
+          >
+            &#x270F;&#xFE0F;
+          </button>
+          <button
+            v-if="store.isAdmin"
+            type="button"
             class="btn btn-sm btn-outline-danger py-1 px-2"
             style="min-width: 36px; min-height: 36px"
             title="Delete tower"

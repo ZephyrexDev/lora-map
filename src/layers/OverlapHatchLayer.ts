@@ -98,40 +98,72 @@ const OverlapHatchLayer = L.GridLayer.extend({
 
     if (towers.length === 0) return tile;
 
-    // Get the pixel bounds for this tile
     const nwPoint = coords.scaleBy(tileSize);
     const map = this._map;
     if (!map) return tile;
 
     const zoom = coords.z;
 
-    // Create ImageData for direct pixel manipulation
+    // Unproject only the two corners, then interpolate linearly
+    const nw = map.unproject(nwPoint, zoom);
+    const se = map.unproject(L.point(nwPoint.x + tileSize.x, nwPoint.y + tileSize.y), zoom);
+    const latStart = nw.lat;
+    const lngStart = nw.lng;
+    const latStep = (se.lat - nw.lat) / tileSize.y;
+    const lngStep = (se.lng - nw.lng) / tileSize.x;
+
+    // Pre-compute raster lookup params per tower to avoid repeated property access
+    const towerLookups = towers.map((t) => {
+      const r = t.raster;
+      return {
+        band: r.values[0],
+        xmin: r.xmin,
+        ymax: r.ymax,
+        colScale: 1 / r.pixelWidth,
+        rowScale: 1 / r.pixelHeight,
+        maxRow: r.values[0].length,
+        maxCol: r.values[0].length > 0 ? r.values[0][0].length : 0,
+        noData: r.noDataValue,
+        xmax: r.xmax,
+        ymin: r.ymin,
+      };
+    });
+
     const imageData = ctx.createImageData(tileSize.x, tileSize.y);
     const { data } = imageData;
 
-    // Pre-compute stripe angles for each tower
     const angles = towers.map((_t: TowerInfo, i: number) => STRIPE_ANGLES[i % STRIPE_ANGLES.length]);
     const cosAngles = angles.map((a: number) => Math.cos(a));
     const sinAngles = angles.map((a: number) => Math.sin(a));
 
+    const towerValues: (number | null)[] = new Array(towers.length);
+
     for (let py = 0; py < tileSize.y; py++) {
+      const lat = latStart + py * latStep;
       for (let px = 0; px < tileSize.x; px++) {
-        // Convert pixel to lat/lng
-        const point = L.point(nwPoint.x + px, nwPoint.y + py);
-        const latlng = map.unproject(point, zoom);
-        const { lat } = latlng;
-        const { lng } = latlng;
+        const lng = lngStart + px * lngStep;
 
-        // Sample each tower's raster at this location
-        const towerValues: (number | null)[] = [];
+        // Inline raster sampling — no function call overhead
         let coverageCount = 0;
-
-        for (const tower of towers) {
-          const val = sampleRaster(tower.raster, lat, lng);
-          towerValues.push(val);
-          if (val !== null) {
-            coverageCount++;
+        for (let t = 0; t < towers.length; t++) {
+          const lk = towerLookups[t];
+          if (lng < lk.xmin || lng > lk.xmax || lat < lk.ymin || lat > lk.ymax) {
+            towerValues[t] = null;
+            continue;
           }
+          const col = Math.floor((lng - lk.xmin) * lk.colScale);
+          const row = Math.floor((lk.ymax - lat) * lk.rowScale);
+          if (row < 0 || row >= lk.maxRow || col < 0 || col >= lk.maxCol) {
+            towerValues[t] = null;
+            continue;
+          }
+          const val = lk.band[row][col];
+          if (val === lk.noData || val === 255) {
+            towerValues[t] = null;
+            continue;
+          }
+          towerValues[t] = val;
+          coverageCount++;
         }
 
         if (coverageCount === 0) continue;

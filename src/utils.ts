@@ -11,21 +11,22 @@ export function pathLossColor(pathLossDb: number, hasLos: boolean | null): strin
   return "#e74c3c"; // red – poor
 }
 
-/** Default tower colors for visual differentiation (12-color palette). */
-export const TOWER_COLORS = [
-  "#e6194b", // red
-  "#3cb44b", // green
-  "#4363d8", // blue
-  "#f58231", // orange
-  "#911eb4", // purple
-  "#42d4f4", // cyan
-  "#f032e6", // magenta
-  "#bfef45", // lime
-  "#fabed4", // pink
-  "#469990", // teal
-  "#dcbeff", // lavender
-  "#9a6324", // brown
-] as const;
+/**
+ * 24-color tower palette — all permutations of {0, 128, 255} on R, G, B,
+ * excluding greyscale (000000, 808080, ffffff). Matches app/colors.py PALETTE.
+ */
+export const TOWER_COLORS: readonly string[] = (() => {
+  const vals = [0, 128, 255];
+  const grey = new Set(["000000", "808080", "ffffff"]);
+  const colors: string[] = [];
+  for (const r of vals)
+    for (const g of vals)
+      for (const b of vals) {
+        const hex = [r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("");
+        if (!grey.has(hex)) colors.push(`#${hex}`);
+      }
+  return colors;
+})();
 
 /** Convert watts to dBm: dBm = 10 * log10(watts) + 30. */
 export function wattsToDbm(watts: number): number {
@@ -59,6 +60,7 @@ export function isTiffBuffer(buffer: ArrayBuffer): boolean {
  */
 export function buildSimulationPayload(params: SplatParams): Record<string, unknown> {
   return {
+    name: params.transmitter.name,
     lat: params.transmitter.tx_lat,
     lon: params.transmitter.tx_lon,
     tx_height: params.transmitter.tx_height,

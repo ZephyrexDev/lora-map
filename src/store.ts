@@ -13,7 +13,7 @@ import {
   type TowerInfo,
   type SimulationRecord,
 } from "./types.ts";
-import { cloneObject, pathLossColor, TOWER_COLORS, buildSimulationPayload } from "./utils.ts";
+import { cloneObject, pathLossColor, TOWER_COLORS, buildSimulationPayload, dbmToRgba, dbmToWatts } from "./utils.ts";
 import { redPinMarker } from "./layers.ts";
 import { createOverlapHatchLayer } from "./layers/OverlapHatchLayer.ts";
 import { DeadzoneCanvasLayer } from "./deadzoneLayer.ts";
@@ -37,6 +37,7 @@ const useStore = defineStore("store", {
       overlapLayer: undefined as undefined | L.GridLayer,
       simulationState: "idle" as "idle" | "running" | "completed" | "failed",
       simulationError: "" as string,
+      editingTowerIndex: -1 as number,
       isAdmin: false,
       adminToken: localStorage.getItem("adminToken") ?? "",
       clientHardware: "v3" as string,
@@ -150,14 +151,54 @@ const useStore = defineStore("store", {
             continue;
           }
           const { tower, geoRaster } = result.value;
-          const { params } = tower;
-          if (!params.transmitter || !params.receiver || !params.environment || !params.simulation || !params.display) {
-            console.warn("Skipping tower with malformed params:", tower.id);
-            continue;
-          }
+          const p = tower.params;
+          // Backend stores flat CoveragePredictionRequest; reconstruct nested SplatParams
+          const splatParams: SplatParams = {
+            transmitter: {
+              name: tower.name ?? "Unnamed",
+              tx_lat: (p.lat as number) ?? 0,
+              tx_lon: (p.lon as number) ?? 0,
+              tx_power: dbmToWatts((p.tx_power as number) ?? 20),
+              tx_freq: (p.frequency_mhz as number) ?? 907,
+              tx_height: (p.tx_height as number) ?? 2,
+              tx_gain: (p.tx_gain as number) ?? 2,
+            },
+            receiver: {
+              rx_sensitivity: (p.signal_threshold as number) ?? -130,
+              rx_height: (p.rx_height as number) ?? 1,
+              rx_gain: (p.rx_gain as number) ?? 2,
+              rx_loss: (p.system_loss as number) ?? 2,
+              window_mode: (p.window_mode as boolean) ?? false,
+              window_azimuth: (p.window_azimuth as number) ?? 0,
+              window_fov: (p.window_fov as number) ?? 90,
+              glass_type: (p.glass_type as "single" | "double" | "triple") ?? "double",
+              structural_material: (p.structural_material as "drywall" | "brick" | "metal") ?? "brick",
+            },
+            environment: {
+              radio_climate: (p.radio_climate as string) ?? "continental_temperate",
+              polarization: (p.polarization as string) ?? "vertical",
+              clutter_height: (p.clutter_height as number) ?? 0,
+              ground_dielectric: (p.ground_dielectric as number) ?? 15,
+              ground_conductivity: (p.ground_conductivity as number) ?? 0.005,
+              atmosphere_bending: (p.atmosphere_bending as number) ?? 301,
+            },
+            simulation: {
+              situation_fraction: (p.situation_fraction as number) ?? 50,
+              time_fraction: (p.time_fraction as number) ?? 90,
+              simulation_extent: ((p.radius as number) ?? 30000) / 1000,
+              high_resolution: (p.high_resolution as boolean) ?? false,
+            },
+            display: {
+              color_scale: (p.colormap as string) ?? "rainbow",
+              min_dbm: (p.min_dbm as number) ?? -130,
+              max_dbm: (p.max_dbm as number) ?? -30,
+              overlay_transparency: 50,
+              overlapMode: "hatch",
+            },
+          };
           const colorIndex = this.localSites.length % TOWER_COLORS.length;
           this.localSites.push({
-            params: params as SplatParams,
+            params: splatParams,
             taskId: tower.id,
             raster: geoRaster,
             color: tower.color ?? TOWER_COLORS[colorIndex],
@@ -468,7 +509,13 @@ const useStore = defineStore("store", {
       if (this.currentMarker) {
         this.map.removeLayer(this.currentMarker as L.Marker);
       }
-      this.currentMarker = L.marker([lat, lon], { icon: redPinMarker }).addTo(this.map);
+      this.currentMarker = L.marker([lat, lon], { icon: redPinMarker, draggable: true }).addTo(this.map);
+      this.currentMarker.on("dragend", () => {
+        const pos = this.currentMarker!.getLatLng();
+        this.splatParams.transmitter.tx_lat = parseFloat(pos.lat.toFixed(6));
+        this.splatParams.transmitter.tx_lon = parseFloat(pos.lng.toFixed(6));
+        this.updateFovCone();
+      });
       this.map.setView([lat, lon], this.map.getZoom());
       this.updateFovCone();
     },
@@ -506,6 +553,36 @@ const useStore = defineStore("store", {
         void this.loadTowerPaths();
       }
     },
+    editTower(index: number) {
+      if (index < 0 || index >= this.localSites.length) return;
+      const site = this.localSites[index];
+      this.editingTowerIndex = index;
+      // Load the tower's params into the form
+      const p = site.params;
+      Object.assign(this.splatParams.transmitter, p.transmitter);
+      Object.assign(this.splatParams.receiver, p.receiver);
+      Object.assign(this.splatParams.environment, p.environment);
+      Object.assign(this.splatParams.simulation, p.simulation);
+      // Place marker at the tower's location
+      this.prefillTransmitter(p.transmitter.tx_lat, p.transmitter.tx_lon);
+    },
+    async saveTowerEdit() {
+      const idx = this.editingTowerIndex;
+      if (idx < 0 || idx >= this.localSites.length) return;
+      const site = this.localSites[idx];
+      // Update local params from the form
+      site.params.transmitter = { ...this.splatParams.transmitter };
+      site.params.receiver = { ...this.splatParams.receiver };
+      site.params.environment = { ...this.splatParams.environment };
+      site.params.simulation = { ...this.splatParams.simulation };
+      this.editingTowerIndex = -1;
+      this.splatParams.transmitter.name = randanimalSync();
+      this.redrawSites();
+    },
+    cancelEditTower() {
+      this.editingTowerIndex = -1;
+      this.splatParams.transmitter.name = randanimalSync();
+    },
     toggleSiteVisibility(index: number) {
       if (index < 0 || index >= this.localSites.length) return;
       this.localSites[index].visible = !this.localSites[index].visible;
@@ -524,19 +601,21 @@ const useStore = defineStore("store", {
         }
       });
 
-      // Determine if overlap layer is active (will handle rendering)
       const visibleSites = this.localSites.filter((s: Site) => s.visible);
       const overlapActive = visibleSites.length >= 2;
+      const userOpacity = 1 - this.splatParams.display.overlay_transparency / 100;
+      const minDbm = this.splatParams.display.min_dbm;
+      const maxDbm = this.splatParams.display.max_dbm;
 
-      // Add GeoRasterLayers back to the map
       this.localSites.forEach((site: Site) => {
         if (!site.visible) return;
-        const userOpacity = 1 - this.splatParams.display.overlay_transparency / 100;
+        const siteColor = site.color;
         const rasterLayer = new GeoRasterLayer({
           georaster: site.raster,
           opacity: overlapActive ? 0 : userOpacity,
           noDataValue: 255,
           resolution: 256,
+          pixelValuesToColorFn: (vals: number[]) => dbmToRgba(vals[0], siteColor, minDbm, maxDbm),
         });
         rasterLayer.addTo(this.map as L.Map);
         rasterLayer.bringToFront();
@@ -556,7 +635,6 @@ const useStore = defineStore("store", {
 
       // Only create overlap layer when 2+ visible towers
       if (visibleSites.length < 2) {
-        // Restore individual layer opacities by redrawing
         this.redrawSites();
         return;
       }
@@ -568,7 +646,6 @@ const useStore = defineStore("store", {
         index: i,
       }));
 
-      // Create the overlap layer
       const overlapOpacity = 1 - this.splatParams.display.overlay_transparency / 100;
       this.overlapLayer = createOverlapHatchLayer({
         towers,
@@ -578,7 +655,7 @@ const useStore = defineStore("store", {
         opacity: overlapOpacity,
       });
 
-      this.overlapLayer.addTo(this.map);
+      this.overlapLayer.addTo(this.map as L.Map);
       this.overlapLayer.bringToFront();
 
       // Ensure individual GeoRasterLayers are hidden (overlap layer handles rendering)
@@ -645,15 +722,27 @@ const useStore = defineStore("store", {
       this.map.on("baselayerchange", () => {
         this.redrawSites(); // Re-apply the GeoRasterLayer on top
       });
-      this.currentMarker = L.marker(position, { icon: redPinMarker })
+      this.currentMarker = L.marker(position, { icon: redPinMarker, draggable: true })
         .addTo(this.map as L.Map)
         .bindPopup("Transmitter site");
+      this.currentMarker.on("dragend", () => {
+        const pos = this.currentMarker!.getLatLng();
+        this.splatParams.transmitter.tx_lat = parseFloat(pos.lat.toFixed(6));
+        this.splatParams.transmitter.tx_lon = parseFloat(pos.lng.toFixed(6));
+        this.updateFovCone();
+      });
       this.redrawSites();
       void this.loadTowers();
       void this.loadTowerPaths();
     },
     async runSimulation() {
       try {
+        // If editing, delete the old tower first
+        if (this.editingTowerIndex >= 0) {
+          await this.removeSite(this.editingTowerIndex);
+          this.editingTowerIndex = -1;
+        }
+
         const payload = buildSimulationPayload(this.splatParams);
 
         if (this._pollTimer) {

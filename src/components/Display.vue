@@ -28,18 +28,6 @@
     </div>
     <div class="row g-2 mt-2">
       <div class="col-12 col-sm-6">
-        <label for="color_scale" class="form-label">Color Scale</label>
-        <select id="color_scale" v-model="display.color_scale" class="form-select form-select-sm" required>
-          <option value="plasma" selected>Plasma</option>
-          <option value="CMRmap">CMR map</option>
-          <option value="cool">Cool</option>
-          <option value="viridis">Viridis</option>
-          <option value="turbo">Turbo</option>
-          <option value="jet">Jet</option>
-        </select>
-        <div class="invalid-feedback">Please select a color scale.</div>
-      </div>
-      <div class="col-12 col-sm-6">
         <label for="overlay_transparency" class="form-label">Transparency (%)</label>
         <input
           id="overlay_transparency"
@@ -68,18 +56,9 @@
         </select>
       </div>
     </div>
-    <div class="mt-3 text-center">
-      <div>
-        <img
-          :src="`/colormaps/${display.color_scale}.png`"
-          alt="Colorbar"
-          style="border: 1px solid #ccc; display: block; margin: 0 auto; max-width: 100%; height: auto"
-        />
-      </div>
-      <div class="d-flex justify-content-between mt-1">
-        <span class="badge bg-primary">{{ display.min_dbm }} dBm</span>
-        <span class="badge bg-primary">{{ display.max_dbm }} dBm</span>
-      </div>
+    <div class="d-flex justify-content-between mt-2">
+      <span class="badge bg-primary">{{ display.min_dbm }} dBm (weak)</span>
+      <span class="badge bg-primary">{{ display.max_dbm }} dBm (strong)</span>
     </div>
     <hr class="my-3" />
     <div class="form-check form-switch">

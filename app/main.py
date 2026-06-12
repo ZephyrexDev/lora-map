@@ -358,7 +358,7 @@ async def predict(
         existing_colors = [row.color for row in session.query(Tower.color).filter(Tower.color.isnot(None)).all()]
         color: str = payload.color if payload.color else next_tower_color(existing_colors)
 
-        session.add(Tower(id=tower_id, name="Unnamed", color=color, params=payload.model_dump()))
+        session.add(Tower(id=tower_id, name=payload.name, color=color, params=payload.model_dump()))
         session.flush()
         session.add(Task(id=task_id, tower_id=tower_id, status="processing"))
 

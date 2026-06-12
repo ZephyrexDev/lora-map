@@ -10,6 +10,7 @@
           <button
             type="button"
             class="btn btn-sm me-2"
+            style="z-index: 1060; position: relative"
             :class="store.isAdmin ? 'btn-outline-success' : 'btn-outline-secondary'"
             data-bs-toggle="modal"
             data-bs-target="#loginModal"
@@ -184,8 +185,26 @@
                       role="status"
                       aria-hidden="true"
                     ></span>
-                    <span class="button-text">{{ buttonText() }}</span>
+                    <span class="button-text">{{
+                      store.editingTowerIndex >= 0 ? "Re-simulate" : buttonText()
+                    }}</span>
                   </button>
+                  <template v-if="store.editingTowerIndex >= 0">
+                    <button
+                      type="button"
+                      class="btn btn-primary btn-sm"
+                      @click="store.saveTowerEdit"
+                    >
+                      Save
+                    </button>
+                    <button
+                      type="button"
+                      class="btn btn-outline-secondary btn-sm"
+                      @click="store.cancelEditTower"
+                    >
+                      Cancel
+                    </button>
+                  </template>
                 </div>
                 <div
                   v-if="store.simulationState === 'failed' && store.simulationError"
@@ -194,18 +213,20 @@
                   {{ store.simulationError }}
                 </div>
               </div>
+              <h6 class="text-light mt-3 mb-2">Towers</h6>
+              <TowerList />
               <h6 class="text-light mt-4 mb-2">Client View</h6>
               <ClientSelector />
             </template>
             <div v-else class="mt-3">
               <h6 class="text-light mb-2">Your Setup</h6>
               <ClientSelector />
+              <h6 class="text-light mt-3 mb-2">Towers</h6>
+              <TowerList />
               <div class="text-center text-secondary mt-3">
                 <p class="small mb-0">Log in as admin to edit parameters and run simulations.</p>
               </div>
             </div>
-            <h6 class="text-light mt-4 mb-2">Towers</h6>
-            <TowerList />
           </div>
         </div>
       </div>

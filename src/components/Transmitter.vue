@@ -14,27 +14,17 @@
       </div>
       <div class="col-12 col-sm-4">
         <label for="tx_color" class="form-label">Tower Color</label>
-        <div class="d-flex align-items-center gap-1">
-          <input
-            id="tx_color"
-            v-model="transmitter.tx_color"
-            type="color"
-            class="form-control form-control-sm form-control-color"
-            :disabled="transmitter.tx_color === ''"
-            title="Tower overlay color"
-            style="min-width: 38px"
-          />
-          <div class="form-check form-check-inline mb-0">
-            <input
-              id="tx_color_auto"
-              class="form-check-input"
-              type="checkbox"
-              :checked="transmitter.tx_color === ''"
-              @change="() => toggleAutoColor()"
-            />
-            <label class="form-check-label small" for="tx_color_auto">Auto</label>
-          </div>
-        </div>
+        <select
+          id="tx_color"
+          v-model="transmitter.tx_color"
+          class="form-select form-select-sm"
+          :style="{ color: transmitter.tx_color || undefined }"
+        >
+          <option value="">Auto</option>
+          <option v-for="c in TOWER_COLORS" :key="c" :value="c" :style="{ color: c }">
+            &#9632; {{ c }}
+          </option>
+        </select>
       </div>
     </div>
     <div class="row g-2">
@@ -239,7 +229,7 @@ import * as bootstrap from "bootstrap";
 import { useStore } from "../store.ts";
 import { onMounted, onUnmounted, ref, computed } from "vue";
 import { redPinMarker } from "../layers.ts";
-import { dbmToWatts } from "../utils.ts";
+import { dbmToWatts, TOWER_COLORS } from "../utils.ts";
 import { HARDWARE_PRESETS } from "../presets/hardware.ts";
 import { FREQUENCY_PRESETS } from "../presets/frequencies.ts";
 import { ANTENNA_PRESETS, mismatchLoss } from "../presets/antennas.ts";
@@ -301,14 +291,6 @@ function onHeightChange() {
   const preset = activeHeightPreset.value;
   if (!preset) return;
   transmitter.tx_height = preset.height_m;
-}
-
-function toggleAutoColor() {
-  if (transmitter.tx_color === "") {
-    transmitter.tx_color = "#4a90d9";
-  } else {
-    transmitter.tx_color = "";
-  }
 }
 
 const centerMapOnTransmitter = () => {

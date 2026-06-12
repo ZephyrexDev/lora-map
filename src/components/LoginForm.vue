@@ -1,5 +1,5 @@
 <template>
-  <div>
+  <Teleport to="body">
     <!-- Login Modal -->
     <div id="loginModal" class="modal fade" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-sm modal-dialog-centered">
@@ -43,14 +43,27 @@
         </div>
       </div>
     </div>
-  </div>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 import { useStore } from "../store.ts";
 
 const store = useStore();
+
+// Clean up orphaned Bootstrap modal backdrops
+onMounted(() => {
+  const modalEl = document.getElementById("loginModal");
+  if (modalEl) {
+    modalEl.addEventListener("hidden.bs.modal", () => {
+      document.querySelectorAll(".modal-backdrop").forEach((el) => el.remove());
+      document.body.classList.remove("modal-open");
+      document.body.style.removeProperty("overflow");
+      document.body.style.removeProperty("padding-right");
+    });
+  }
+});
 const password = ref("");
 const errorMessage = ref("");
 const loading = ref(false);
