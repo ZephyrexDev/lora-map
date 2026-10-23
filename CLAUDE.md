@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Workspace-level TS/JS standards (Direction Mandate, Casting Policy, Ratchets, ESLint baseline, TS config baseline, test structure, pre-commit pipeline, hard ops rules) live in `../CLAUDE.md` §7 and apply here. This file documents rules **specific** to mesh-map.
+Workspace-level TS/JS standards (Direction Mandate, Casting Policy, Ratchets, ESLint baseline, TS config baseline, test structure, pre-commit pipeline, hard ops rules) live in SOP _Stack Standards → TypeScript and JavaScript_ and apply here. This file documents rules **specific** to mesh-map.
 
 ## Project Overview
 
@@ -80,7 +80,7 @@ podman-compose up         # Dev convenience (optional)
 
 ### Python
 
-See `/home/jameson/source/ai-prompts/python.md` (canonical Python standard).
+See SOP _Stack Standards → Python_ (canonical Python standard).
 
 Mesh-map-specific:
 
@@ -89,7 +89,7 @@ Mesh-map-specific:
 
 ### TypeScript / Vue
 
-See `/home/jameson/source/ai-prompts/typescript.md` (TypeScript) and `/home/jameson/source/ai-prompts/vue.md` (Vue) — canonical standards.
+See SOP _Stack Standards → TypeScript and JavaScript_ (TypeScript) and SOP _Stack Standards → Vue_ (Vue) — canonical standards.
 
 Mesh-map-specific:
 
@@ -97,7 +97,7 @@ Mesh-map-specific:
 - Define shared interfaces in `src/types.ts`. Keep the single source of truth for data shapes.
 - Use Pinia for shared state. Components should not hold state that other components need. Use Pinia actions or reactive state for cross-component communication — never `window.dispatchEvent` / `CustomEvent`.
 - **No inline HTML event handlers.** Never use `onclick`, `onload`, or similar attributes in dynamically constructed HTML (e.g., Leaflet popups, template literals). Use `addEventListener` after DOM insertion instead.
-- **No HTML string interpolation with external data.** Never pass untrusted or backend-supplied values into HTML strings (e.g., Leaflet `bindPopup(\`<b>${data}</b>\`)`, `L.divIcon({ html })`, or any DOM API that parses HTML). Build content with `document.createElement` and `textContent` instead. Only use HTML strings for static markup with developer-controlled values like coordinates or fixed labels.
+- **No HTML string interpolation with external data.** Never pass untrusted or backend-supplied values into HTML strings (e.g., Leaflet `bindPopup(\`<b>${data}</b>\`)`, `L.divIcon({ html })`, or any DOM API that parses HTML). Build content with `document.createElement`and`textContent` instead. Only use HTML strings for static markup with developer-controlled values like coordinates or fixed labels.
 - **No magic numbers.** Extract timeouts, poll intervals, zoom levels, and other numeric constants to named `const` declarations at the top of the file.
 - **Preset dropdowns keyed by stable identifiers.** Use `name`, `code`, or `label` as `<option>` values — never array indices, which break when order changes.
 - **Clean up lifecycle resources.** Capture all timer IDs from `setTimeout`/`setInterval` and clear them in `onUnmounted`. Dispose Bootstrap instances (Popover, Tooltip, Modal) in `onUnmounted`. Never leave dangling event listeners or orphaned timers.
@@ -109,7 +109,7 @@ Mesh-map-specific:
 
 - **DRY aggressively.** Extract repeated logic into shared abstractions as soon as a pattern appears twice. Prefer a single parameterized implementation over two similar blocks. Actively look for opportunities to reduce total lines of code through consolidation.
 - **No secrets in code.** AWS credentials, API keys, and admin credentials must come from environment variables — never hardcoded. Auth tokens returned to clients must be opaque (random); never echo raw passwords or secrets back.
-- **Commits:** Write concise commit messages focused on *why*, not *what*. One logical change per commit.
+- **Commits:** Write concise commit messages focused on _why_, not _what_. One logical change per commit.
 - **No HTTPS in app.** The app serves HTTP only on port 8080. TLS termination is handled by the external reverse proxy. Do not add SSL config, certificate handling, or HTTPS redirects.
 - **No CORS.** The reverse proxy serves both the API and static frontend on the same origin. Do not add CORS middleware.
 
