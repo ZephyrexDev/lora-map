@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZephyrexDev/lora-map/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZephyrexDev/lora-map/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
-  <a href="https://github.com/ZephyrexDev/lora-map/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?logo=gnu" alt="License: GPL-3.0"></a>
+  <a href="https://github.com/ZephyrexDev/mesh-map/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZephyrexDev/mesh-map/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
+  <a href="https://git.zephyrex.dev/Zephyrex/mesh-map/src/branch/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?logo=gnu" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.9">
   <img src="https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vuedotjs&logoColor=white" alt="Vue 3.5">
@@ -109,8 +109,8 @@ compose.yml           Optional dev convenience
 **Requirements:** Podman (or Docker), Git
 
 ```bash
-git clone --recurse-submodules https://github.com/ZephyrexDev/lora-map.git
-cd lora-map
+git clone --recurse-submodules https://git.zephyrex.dev/Zephyrex/mesh-map.git
+cd mesh-map
 
 podman build -f Containerfile -t lora-map .
 podman run -p 8080:8080 -v lora-data:/data lora-map
@@ -144,8 +144,8 @@ Repeat for additional tower sites. Each tower gets its own color and independent
 
 ```bash
 # Clone and build SPLAT! binaries
-git clone --recurse-submodules https://github.com/ZephyrexDev/lora-map.git
-cd lora-map
+git clone --recurse-submodules https://git.zephyrex.dev/Zephyrex/mesh-map.git
+cd mesh-map
 cd splat && bash build all && cd utils && bash build all && cd ../..
 
 # Frontend
