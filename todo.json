@@ -85,11 +85,6 @@
           "feature": "Replace all `docker` references in code/comments with `podman` (N/A",
           "description": "Replace all `docker` references in code/comments with `podman` (N/A — no docker refs outside renamed files)",
           "done": true
-        },
-        {
-          "number": "2.8",
-          "feature": "Test `podman build` and `podman run` workflow end-to-end",
-          "done": false
         }
       ]
     },
@@ -172,11 +167,6 @@
           "number": "4.3",
           "feature": "Ensure static files still served via `StaticFiles` mount on `/`",
           "done": true
-        },
-        {
-          "number": "4.4",
-          "feature": "Verify API and UI work on same origin behind reverse proxy",
-          "done": false
         }
       ]
     },
@@ -1228,57 +1218,9 @@
       ]
     },
     {
-      "number": 20,
-      "title": "Tower edit mode",
-      "items": [
-        {
-          "number": "20.1",
-          "feature": "Add edit icon to each tower in TowerList that loads its params into the transmitter/receiver/environment form",
-          "done": false
-        },
-        {
-          "number": "20.2",
-          "feature": "Add save button that PUTs updated params and re-runs simulation, then returns to \"new tower\" mode",
-          "done": false
-        },
-        {
-          "number": "20.3",
-          "feature": "Move TowerList component directly below the tower form in the offcanvas (not at the bottom)",
-          "done": false
-        }
-      ]
-    },
-    {
       "number": 21,
       "title": "Window Mode fixes",
       "items": [
-        {
-          "number": "21.1",
-          "feature": "Move window mode from receiver (client) to transmitter (tower)",
-          "description": "Move window mode from receiver (client) to transmitter (tower) — towers are behind windows, not clients",
-          "done": false
-        },
-        {
-          "number": "21.2",
-          "feature": "Move UI controls from Receiver.vue to Transmitter.vue",
-          "done": false
-        },
-        {
-          "number": "21.3",
-          "feature": "Move fields from `SplatParams.receiver` to `SplatParams.transmitter` in types, store, utils, backend model",
-          "done": false
-        },
-        {
-          "number": "21.4",
-          "feature": "Update FOV overlay shape",
-          "description": "Update FOV overlay shape — should be a projected rectangle, not a pie wedge",
-          "done": false
-        },
-        {
-          "number": "21.5",
-          "feature": "Update all tests for the field relocation",
-          "done": false
-        },
         {
           "number": "21.6",
           "feature": "Memory leak: orphaned Bootstrap Popover",
@@ -1424,12 +1366,6 @@
           "done": true
         },
         {
-          "number": "21.30",
-          "feature": "9. GeoTIFF blobs in SQLite degrade perf at scale",
-          "description": "9. GeoTIFF blobs in SQLite degrade perf at scale — move to filesystem (deferred: requires data migration)",
-          "done": false
-        },
-        {
           "number": "21.31",
           "feature": "10. `splat_service` global singleton at import time (`app/main.py:66`)",
           "description": "10. `splat_service` global singleton at import time (`app/main.py:66`) — lazy init in lifespan",
@@ -1482,12 +1418,6 @@
           "feature": "18. Terrain provider warning has hardcoded direction (`app/services/terrain.py:242`)",
           "description": "18. Terrain provider warning has hardcoded direction (`app/services/terrain.py:242`) — fix format",
           "done": true
-        },
-        {
-          "number": "21.40",
-          "feature": "19. `splat.py` is 1028 lines",
-          "description": "19. `splat.py` is 1028 lines — extract GeoTIFF/color modules (deferred: refactor only)",
-          "done": false
         },
         {
           "number": "21.41",
@@ -1622,40 +1552,6 @@
           "done": true
         },
         {
-          "number": "21.63",
-          "feature": "42. Install Playwright, create `playwright.config.ts` with dual `webServer` (Vite + Uvicorn)",
-          "done": false
-        },
-        {
-          "number": "21.64",
-          "feature": "43. Create E2E test fixtures",
-          "description": "43. Create E2E test fixtures — DB seeding, auth helpers, shared utilities",
-          "done": false
-        },
-        {
-          "number": "21.65",
-          "feature": "44. Visitor flow test",
-          "description": "44. Visitor flow test — app loads, `GET /towers` returns data, map renders",
-          "done": false
-        },
-        {
-          "number": "21.66",
-          "feature": "45. Admin auth flow test",
-          "description": "45. Admin auth flow test — login form → token → protected endpoints accessible, bad creds rejected",
-          "done": false
-        },
-        {
-          "number": "21.67",
-          "feature": "46. API integration tests",
-          "description": "46. API integration tests — tower CRUD, tower-paths list, matrix config round-trip",
-          "done": false
-        },
-        {
-          "number": "21.68",
-          "feature": "47. Add `test:e2e` script to `package.json` and `test-e2e` CI job gated behind unit tests",
-          "done": false
-        },
-        {
           "number": "21.69",
           "feature": "48. Map init coupled to `Transmitter.vue`",
           "description": "48. Map init coupled to `Transmitter.vue` — visitors never get a map since it's inside `v-if=\"store.isAdmin\"` (`Transmitter.vue:368`)",
@@ -1720,11 +1616,6 @@
           "feature": "58. No error feedback to visitors on `loadTowers` failure",
           "description": "58. No error feedback to visitors on `loadTowers` failure — silent `console.warn` only (`store.ts:96-161`)",
           "done": true
-        },
-        {
-          "number": "21.80",
-          "feature": "59. Reactive destructuring of store nested objects is fragile (deferred: safe in practice since splatParams is never replaced)",
-          "done": false
         }
       ]
     }
