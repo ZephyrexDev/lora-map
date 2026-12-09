@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/ZephyrexDev/mesh-map/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZephyrexDev/mesh-map/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
+  <a href="https://github.com/ZephyrexDev/lora-map/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/ZephyrexDev/lora-map/ci.yml?branch=main&label=CI&logo=github" alt="CI"></a>
   <a href="https://git.zephyrex.dev/Zephyrex/mesh-map/src/branch/main/LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue?logo=gnu" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/python-3.11+-3776AB?logo=python&logoColor=white" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white" alt="TypeScript 5.9">
